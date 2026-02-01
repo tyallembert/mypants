@@ -7,6 +7,7 @@ import { useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { TabBar } from "@/components/TabBar";
 import { Toaster } from "@/components/ui/sonner";
+import { Landing } from "@/pages/Landing";
 import { Closet } from "@/pages/Closet";
 import { AddPants } from "@/pages/AddPants";
 import { Stats } from "@/pages/Stats";
@@ -19,12 +20,12 @@ function AuthenticatedApp() {
   return (
     <div className="min-h-screen">
       <Routes>
-        <Route path="/" element={<Closet />} />
-        <Route path="/add" element={<AddPants />} />
-        <Route path="/stats" element={<Stats />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/pants/:id" element={<PantsDetail />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="/app" element={<Closet />} />
+        <Route path="/app/add" element={<AddPants />} />
+        <Route path="/app/stats" element={<Stats />} />
+        <Route path="/app/profile" element={<Profile />} />
+        <Route path="/app/pants/:id" element={<PantsDetail />} />
+        <Route path="*" element={<Navigate to="/app" replace />} />
       </Routes>
       <TabBar />
     </div>
@@ -34,9 +35,10 @@ function AuthenticatedApp() {
 function UnauthenticatedApp() {
   return (
     <Routes>
+      <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
-      <Route path="*" element={<Navigate to="/login" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

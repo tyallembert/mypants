@@ -130,7 +130,7 @@ export function PantsDetail() {
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
           <h2 className="text-xl font-semibold mb-2">Pants not found</h2>
-          <Button onClick={() => navigate("/")}>Go to Closet</Button>
+          <Button onClick={() => navigate("/app")}>Go to Closet</Button>
         </div>
       </div>
     );
@@ -158,7 +158,7 @@ export function PantsDetail() {
     setIsDeleting(true);
     try {
       await removePants({ pantsId: pants._id });
-      navigate("/");
+      navigate("/app");
     } catch (error) {
       console.error("Failed to delete pants:", error);
       setIsDeleting(false);

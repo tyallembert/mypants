@@ -154,7 +154,7 @@ export function AddPants() {
         photoId,
       });
 
-      navigate("/");
+      navigate("/app");
     } catch (error) {
       console.error("Failed to add pants:", error);
     } finally {

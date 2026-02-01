@@ -7,28 +7,28 @@ import { Home } from "lucide-react";
 
 const tabs = [
   {
-    path: "/",
+    path: "/app",
     label: "Closet",
     icon: (active: boolean) => (
       <Home className={cn("w-6 h-6", active && "stroke-[2.5]")} />
     ),
   },
   {
-    path: "/add",
+    path: "/app/add",
     label: "Add",
     icon: (active: boolean) => (
       <PlusIcon size={24} animateOnHover className={cn(active && "stroke-[2.5]")} />
     ),
   },
   {
-    path: "/stats",
+    path: "/app/stats",
     label: "Stats",
     icon: (active: boolean) => (
       <ChartBarIcon size={24} animateOnHover className={cn(active && "stroke-[2.5]")} />
     ),
   },
   {
-    path: "/profile",
+    path: "/app/profile",
     label: "Profile",
     icon: (active: boolean) => (
       <UserIcon size={24} animateOnHover className={cn(active && "stroke-[2.5]")} />
@@ -44,8 +44,8 @@ export function TabBar() {
       <div className="flex items-center justify-around px-2 py-2 max-w-lg mx-auto">
         {tabs.map((tab) => {
           const isActive =
-            tab.path === "/"
-              ? location.pathname === "/"
+            tab.path === "/app"
+              ? location.pathname === "/app"
               : location.pathname.startsWith(tab.path);
 
           return (

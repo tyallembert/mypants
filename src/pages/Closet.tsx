@@ -103,7 +103,7 @@ function PantsCard({
 
   return (
     <Card
-      onClick={() => navigate(`/pants/${pants._id}`)}
+      onClick={() => navigate(`/app/pants/${pants._id}`)}
       className={`cursor-pointer hover:shadow-md transition-all overflow-hidden ${
         animating === "wear"
           ? "scale-95 ring-2 ring-primary"
@@ -389,7 +389,7 @@ export function Closet() {
             <p className="text-sm text-muted-foreground mb-4">
               Add your first pair of pants to start tracking
             </p>
-            <Button onClick={() => navigate("/add")}>
+            <Button onClick={() => navigate("/app/add")}>
               <PlusIcon size={18} className="mr-2" />
               Add Your First Pair
             </Button>
