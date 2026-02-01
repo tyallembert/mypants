@@ -3,13 +3,16 @@ import { api } from "../../convex/_generated/api";
 import { Id } from "../../convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
 import { useNavigate } from "react-router-dom";
 import { ArrowRightIcon } from "@/components/animate-ui/icons/arrow-right";
 import { PlusIcon } from "@/components/animate-ui/icons/plus";
-import { Droplet } from "lucide-react";
+import { Droplet, Search, X, SlidersHorizontal } from "lucide-react";
 import { PantsIcon } from "@/components/icons/PantsIcon";
 import { toast } from "sonner";
-import { useState } from "react";
+import { useState, useMemo } from "react";
+import { cn } from "@/lib/utils";
 
 const COLOR_MAP: Record<string, string> = {
   "Black": "#1a1a1a",
@@ -165,6 +168,64 @@ function PantsCard({
 export function Closet() {
   const pants = useQuery(api.pants.list);
   const navigate = useNavigate();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showFilters, setShowFilters] = useState(false);
+  const [selectedColors, setSelectedColors] = useState<string[]>([]);
+  const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
+
+  // Extract unique colors and brands from pants
+  const { uniqueColors, uniqueBrands } = useMemo(() => {
+    if (!pants) return { uniqueColors: [], uniqueBrands: [] };
+    const colors = [...new Set(pants.map((p) => p.color))].sort();
+    const brands = [...new Set(pants.map((p) => p.brand))].sort();
+    return { uniqueColors: colors, uniqueBrands: brands };
+  }, [pants]);
+
+  // Filter pants based on search and filters
+  const filteredPants = useMemo(() => {
+    if (!pants) return [];
+
+    return pants.filter((p) => {
+      // Search filter
+      const searchLower = searchQuery.toLowerCase();
+      const matchesSearch =
+        searchQuery === "" ||
+        p.name.toLowerCase().includes(searchLower) ||
+        p.color.toLowerCase().includes(searchLower) ||
+        p.brand.toLowerCase().includes(searchLower);
+
+      // Color filter
+      const matchesColor =
+        selectedColors.length === 0 || selectedColors.includes(p.color);
+
+      // Brand filter
+      const matchesBrand =
+        selectedBrands.length === 0 || selectedBrands.includes(p.brand);
+
+      return matchesSearch && matchesColor && matchesBrand;
+    });
+  }, [pants, searchQuery, selectedColors, selectedBrands]);
+
+  const toggleColor = (color: string) => {
+    setSelectedColors((prev) =>
+      prev.includes(color) ? prev.filter((c) => c !== color) : [...prev, color]
+    );
+  };
+
+  const toggleBrand = (brand: string) => {
+    setSelectedBrands((prev) =>
+      prev.includes(brand) ? prev.filter((b) => b !== brand) : [...prev, brand]
+    );
+  };
+
+  const clearFilters = () => {
+    setSearchQuery("");
+    setSelectedColors([]);
+    setSelectedBrands([]);
+  };
+
+  const hasActiveFilters =
+    searchQuery !== "" || selectedColors.length > 0 || selectedBrands.length > 0;
 
   if (pants === undefined) {
     return (
@@ -193,12 +254,131 @@ export function Closet() {
   return (
     <div className="min-h-screen bg-background">
       <div className="p-4 pb-24 max-w-lg mx-auto">
-        <header className="mb-6">
+        <header className="mb-4">
           <h1 className="text-2xl font-semibold">My Closet</h1>
           <p className="text-sm text-muted-foreground">
             {pants.length} pair{pants.length !== 1 ? "s" : ""} in rotation
           </p>
         </header>
+
+        {pants.length > 0 && (
+          <div className="space-y-3 mb-4">
+            {/* Search Bar */}
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                placeholder="Search by name, color, or brand..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9 pr-9"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+
+            {/* Filter Toggle */}
+            <div className="flex items-center gap-2">
+              <Button
+                variant={showFilters ? "secondary" : "outline"}
+                size="sm"
+                onClick={() => setShowFilters(!showFilters)}
+                className="gap-2"
+              >
+                <SlidersHorizontal className="w-4 h-4" />
+                Filters
+                {hasActiveFilters && (
+                  <Badge variant="default" className="ml-1 h-5 w-5 p-0 flex items-center justify-center text-xs">
+                    {selectedColors.length + selectedBrands.length + (searchQuery ? 1 : 0)}
+                  </Badge>
+                )}
+              </Button>
+              {hasActiveFilters && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={clearFilters}
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  Clear all
+                </Button>
+              )}
+            </div>
+
+            {/* Filter Panel */}
+            <div
+              className={cn(
+                "overflow-hidden transition-all duration-300 ease-in-out",
+                showFilters ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
+              )}
+            >
+              <Card className="p-4 space-y-4">
+                {/* Color Filters */}
+                {uniqueColors.length > 0 && (
+                  <div>
+                    <h3 className="text-sm font-medium mb-2">Colors</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {uniqueColors.map((color) => (
+                        <button
+                          key={color}
+                          onClick={() => toggleColor(color)}
+                          className={cn(
+                            "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-all",
+                            selectedColors.includes(color)
+                              ? "bg-primary text-primary-foreground ring-2 ring-primary ring-offset-2"
+                              : "bg-muted hover:bg-muted/80"
+                          )}
+                        >
+                          <span
+                            className="w-3 h-3 rounded-full border border-black/10"
+                            style={{ backgroundColor: getPantsColor(color) }}
+                          />
+                          {color}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Brand Filters */}
+                {uniqueBrands.length > 0 && (
+                  <div>
+                    <h3 className="text-sm font-medium mb-2">Brands</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {uniqueBrands.map((brand) => (
+                        <button
+                          key={brand}
+                          onClick={() => toggleBrand(brand)}
+                          className={cn(
+                            "px-2.5 py-1 rounded-full text-xs font-medium transition-all",
+                            selectedBrands.includes(brand)
+                              ? "bg-primary text-primary-foreground ring-2 ring-primary ring-offset-2"
+                              : "bg-muted hover:bg-muted/80"
+                          )}
+                        >
+                          {brand}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </Card>
+            </div>
+
+            {/* Results count */}
+            {hasActiveFilters && (
+              <p className="text-sm text-muted-foreground">
+                Showing {filteredPants.length} of {pants.length} pair
+                {pants.length !== 1 ? "s" : ""}
+              </p>
+            )}
+          </div>
+        )}
 
         {pants.length === 0 && (
           <Card className="p-8 text-center">
@@ -216,9 +396,24 @@ export function Closet() {
           </Card>
         )}
 
-        {pants.length > 0 && (
+        {pants.length > 0 && filteredPants.length === 0 && (
+          <Card className="p-8 text-center">
+            <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
+              <Search className="w-8 h-8 text-muted-foreground" />
+            </div>
+            <h2 className="text-lg font-semibold mb-2">No pants found</h2>
+            <p className="text-sm text-muted-foreground mb-4">
+              Try adjusting your search or filters
+            </p>
+            <Button variant="outline" onClick={clearFilters}>
+              Clear filters
+            </Button>
+          </Card>
+        )}
+
+        {filteredPants.length > 0 && (
           <div className="grid grid-cols-2 gap-4">
-            {pants.map((p: (typeof pants)[number]) => (
+            {filteredPants.map((p: (typeof filteredPants)[number]) => (
               <PantsCard key={p._id} pants={p} />
             ))}
           </div>
