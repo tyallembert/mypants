@@ -141,7 +141,6 @@ export function PantsDetail() {
     await logWear({ pantsId: pants._id });
     toast.success("Wear logged!", {
       description: `Looking good in your ${pants.name}!`,
-      icon: "👖",
     });
     setTimeout(() => setAnimating(null), 600);
   };
@@ -151,7 +150,6 @@ export function PantsDetail() {
     await logWash({ pantsId: pants._id });
     toast.success("Wash logged!", {
       description: `${pants.name} is now fresh and clean!`,
-      icon: "✨",
     });
     setTimeout(() => setAnimating(null), 600);
   };

@@ -84,7 +84,6 @@ function PantsCard({
     await logWear({ pantsId: pants._id });
     toast.success("Wear logged!", {
       description: `Looking good in your ${pants.name}!`,
-      icon: "👖",
     });
     setTimeout(() => setAnimating(null), 500);
   };
@@ -95,7 +94,6 @@ function PantsCard({
     await logWash({ pantsId: pants._id });
     toast.success("Wash logged!", {
       description: `${pants.name} is now fresh and clean!`,
-      icon: "✨",
     });
     setTimeout(() => setAnimating(null), 500);
   };
@@ -129,7 +127,7 @@ function PantsCard({
         </div>
 
         <div className="absolute bottom-2 left-2 bg-background/80 backdrop-blur-sm px-2 py-1 rounded text-xs font-medium">
-          {pants.wearCount} wear{pants.wearCount !== 1 ? "s" : ""}
+          {pants.wearsSinceLastWash} wear{pants.wearsSinceLastWash !== 1 ? "s" : ""} since wash
         </div>
       </div>
 
