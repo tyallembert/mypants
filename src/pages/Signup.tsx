@@ -11,6 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { PublicHeader } from "@/components/PublicHeader";
 
 export function Signup() {
   const { signIn } = useAuthActions();
@@ -35,7 +36,9 @@ export function Signup() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+    <div className="min-h-screen bg-background flex flex-col">
+      <PublicHeader />
+      <div className="flex-1 flex items-center justify-center p-4 pt-20">
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl">Create Account</CardTitle>
@@ -85,6 +88,7 @@ export function Signup() {
           </Link>
         </CardFooter>
       </Card>
+      </div>
     </div>
   );
 }

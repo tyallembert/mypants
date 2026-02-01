@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { PublicHeader } from "@/components/PublicHeader";
 import { PantsIcon } from "@/components/icons/PantsIcon";
 import { ClipboardList, Sparkles, BarChart3 } from "lucide-react";
 
@@ -26,24 +27,10 @@ const features = [
 export function Landing() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      {/* Header */}
-      <header className="flex items-center justify-between px-4 py-4 max-w-4xl mx-auto w-full">
-        <div className="flex items-center gap-2">
-          <PantsIcon size={32} />
-          <span className="text-xl font-bold">MyPants</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" asChild>
-            <Link to="/login">Login</Link>
-          </Button>
-          <Button asChild className="hidden sm:inline-flex">
-            <Link to="/signup">Sign Up</Link>
-          </Button>
-        </div>
-      </header>
+      <PublicHeader />
 
       {/* Hero */}
-      <main className="flex-1 flex flex-col items-center justify-center px-4 py-8">
+      <main className="flex-1 flex flex-col items-center justify-center px-4 py-8 pt-20">
         <motion.div
           className="mb-8"
           animate={{
